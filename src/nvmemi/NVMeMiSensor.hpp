@@ -32,7 +32,7 @@
 class NVMeSensor : public Sensor
 {
   public:
-    static constexpr const char* sensorType = "NVME1000";
+    static constexpr const char* sensorType = "NVMeMI";
 
     NVMeSensor(sdbusplus::asio::object_server& objectServer,
                boost::asio::io_context& io,

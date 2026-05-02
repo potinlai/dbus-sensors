@@ -39,6 +39,9 @@
 
 namespace fs = std::filesystem;
 
+using AssociationList =
+    std::vector<std::tuple<std::string, std::string, std::string>>;
+
 NVMeStatusSensor::NVMeStatusSensor(
     sdbusplus::asio::object_server& objectServer,
     boost::asio::io_context& /*unused*/,
@@ -82,10 +85,10 @@ NVMeStatusSensor::NVMeStatusSensor(
     sdbusplus::xyz::openbmc_project::Inventory::server::Item::present(true);
     sdbusplus::xyz::openbmc_project::State::Decorator::server::
         OperationalStatus::functional(false);
-    sdbusplus::xyz::openbmc_project::State::Decorator::server::
-        OperationalStatus::state(
-            sdbusplus::xyz::openbmc_project::State::Decorator::server::
-                OperationalStatus::StateType::None);
+    // sdbusplus::xyz::openbmc_project::State::Decorator::server::
+    //     OperationalStatus::state(
+    //         sdbusplus::xyz::openbmc_project::State::Decorator::server::
+    //             OperationalStatus::StateType::None);
 }
 
 NVMeStatusSensor::~NVMeStatusSensor()
@@ -105,7 +108,7 @@ bool NVMeStatusSensor::sample()
     return scanDelay == 0;
 }
 
-void NVMeStatusSensor::updateStatus(bool present, bool functional, bool fault)
+void NVMeStatusSensor::updateStatus(bool present, bool functional, [[maybe_unused]] bool fault)
 {
     // Update present status
     sdbusplus::xyz::openbmc_project::Inventory::server::Item::present(present);
@@ -115,18 +118,18 @@ void NVMeStatusSensor::updateStatus(bool present, bool functional, bool fault)
         OperationalStatus::functional(functional);
 
     // Update fault status
-    if (fault)
-    {
-        sdbusplus::xyz::openbmc_project::State::Decorator::server::
-            OperationalStatus::state(
-                sdbusplus::xyz::openbmc_project::State::Decorator::server::
-                    OperationalStatus::StateType::Fault);
-    }
-    else
-    {
-        sdbusplus::xyz::openbmc_project::State::Decorator::server::
-            OperationalStatus::state(
-                sdbusplus::xyz::openbmc_project::State::Decorator::server::
-                    OperationalStatus::StateType::None);
-    }
+    // if (fault)
+    // {
+    //     sdbusplus::xyz::openbmc_project::State::Decorator::server::
+    //         OperationalStatus::state(
+    //             sdbusplus::xyz::openbmc_project::State::Decorator::server::
+    //                 OperationalStatus::StateType::Fault);
+    // }
+    // else
+    // {
+    //     sdbusplus::xyz::openbmc_project::State::Decorator::server::
+    //         OperationalStatus::state(
+    //             sdbusplus::xyz::openbmc_project::State::Decorator::server::
+    //                 OperationalStatus::StateType::None);
+    // }
 }

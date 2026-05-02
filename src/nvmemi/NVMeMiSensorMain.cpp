@@ -46,7 +46,7 @@ extern "C"
 #include <sdbusplus/bus/match.hpp>
 #include <sdbusplus/message.hpp>
 #include <sdbusplus/message/native_types.hpp>
-#include <tal.hpp>
+//#include <tal.hpp>
 
 #include <algorithm>
 #include <array>
@@ -514,7 +514,7 @@ void createSensors(boost::asio::io_context& io,
             // Clear flag when sensor configuration handling completes
             createSensorsInProgress = false;
         });
-    getter->getConfiguration(std::vector<std::string>{
+    getter->getConfiguration(std::vector<std::string_view>{
         NVMeSensor::sensorType, NVMeStatusSensor::sensorType});
 }
 
@@ -671,7 +671,7 @@ int main()
 
     boost::asio::io_context io;
     auto systemBus = std::make_shared<sdbusplus::asio::connection>(io);
-    systemBus->request_name("xyz.openbmc_project.NVMeSensor");
+    systemBus->request_name("xyz.openbmc_project.NVMeMISensor");
     sdbusplus::asio::object_server objectServer(systemBus, true);
     objectServer.add_manager("/xyz/openbmc_project/sensors");
 
@@ -734,7 +734,7 @@ int main()
     std::vector<std::unique_ptr<sdbusplus::bus::match_t>> matches =
         setupPropertiesChangedMatches(
             *systemBus,
-            std::to_array<const char*>(
+            std::to_array<const std::string_view, 2>(
                 {NVMeSensor::sensorType, NVMeStatusSensor::sensorType}),
             eventHandler);
 
