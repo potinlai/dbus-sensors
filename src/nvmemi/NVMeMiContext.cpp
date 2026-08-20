@@ -324,7 +324,7 @@ void NVMeMiContext::processResponse(void* msg, size_t len)
     if (msg == nullptr || len < sizeof(struct nvme_mi_nvm_ss_health_status))
     {
         consecutiveFailures++;
-        lg2::debug("Consecutive failures for eid: {EID}: {FAILURES}/{MAX}",
+        lg2::error("Consecutive failures for eid: {EID}: {FAILURES}/{MAX}",
                    "EID", eid, "FAILURES", consecutiveFailures, "MAX",
                    maxConsecutiveFailures);
 
@@ -334,6 +334,31 @@ void NVMeMiContext::processResponse(void* msg, size_t len)
                 "Max consecutive failures reached for eid: {EID}, stopping polling "
                 "(device may be powered off or non-responsive)",
                 "EID", eid);
+
+            for (auto& sensorVariant : sensors)
+            {
+                std::visit(
+                    [](auto& sensor) {
+                        using SensorType = std::decay_t<decltype(sensor)>;
+                        if constexpr (std::is_same_v<
+                                          SensorType,
+                                          std::shared_ptr<NVMeSensor>>)
+                        {
+                            lg2::error("Set NVMeSensor to unavailable");
+                            sensor->markAvailable(false);
+                            sensor->updateValue(
+                                std::numeric_limits<double>::quiet_NaN());
+                        }
+                        else if constexpr (
+                            std::is_same_v<SensorType,
+                                           std::shared_ptr<NVMeStatusSensor>>)
+                        {
+                            lg2::error("Set NVMeStatusSensor to unavailable");
+                            sensor->updateStatus(false, false, false);
+                        }
+                    },
+                    sensorVariant);
+            }
             return;
         }
         pollNVMeDevices();
