@@ -748,7 +748,8 @@ std::shared_ptr<USBMCTPDDevice> USBMCTPDDevice::from(
         }
         std::string socFamily;
         std::getline(socFamilyFile, socFamily);
-        if (socFamily.find("AST2600") == std::string::npos)
+        if (socFamily.find("AST2600") == std::string::npos &&
+            socFamily.find("AST2620") == std::string::npos)
         {
             error("Unsupported SOC for USB MCTP: {SOC_FAMILY}", "SOC_FAMILY",
                   socFamily);
